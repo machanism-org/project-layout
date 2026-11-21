@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -28,22 +27,6 @@ class ProjectLayoutManagerTest {
 
 	@TempDir
 	Path tempDir;
-
-	@Test
-	void constructor_shouldThrowIllegalStateException() throws Exception {
-		// Arrange
-		java.lang.reflect.Constructor<ProjectLayoutManager> ctor = ProjectLayoutManager.class.getDeclaredConstructor();
-		ctor.setAccessible(true);
-
-		// Act
-		Exception ex = assertThrows(Exception.class, ctor::newInstance);
-
-		// Assert
-		Throwable cause = ex.getCause();
-		assertNotNull(cause);
-		assertInstanceOf(IllegalStateException.class, cause);
-		assertEquals("Utility class", cause.getMessage());
-	}
 
 	@Test
 	void detectProjectLayout_shouldThrowFileNotFoundExceptionWhenDirDoesNotExist() {

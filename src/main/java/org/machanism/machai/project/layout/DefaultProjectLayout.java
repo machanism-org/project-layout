@@ -1,8 +1,6 @@
 package org.machanism.machai.project.layout;
 
 import java.io.File;
-import java.io.FileFilter;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 

@@ -2,77 +2,136 @@ package org.machanism.machai.project;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
+import java.util.ServiceConfigurationError;
+import java.util.ServiceLoader;
 
 import org.machanism.machai.project.layout.DefaultProjectLayout;
-import org.machanism.machai.project.layout.GradleProjectLayout;
-import org.machanism.machai.project.layout.JScriptProjectLayout;
-import org.machanism.machai.project.layout.MSAccessProjectLayout;
-import org.machanism.machai.project.layout.MavenProjectLayout;
 import org.machanism.machai.project.layout.ProjectLayout;
-import org.machanism.machai.project.layout.PythonProjectLayout;
+import org.machanism.machai.project.provider.ProjectLayoutProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * Detects and configures the {@link ProjectLayout} appropriate for a project
- * directory.
- *
- * <p>The detector checks project descriptors in a deterministic order: Maven,
- * Gradle, JavaScript or TypeScript, and Python. A directory without a supported
- * descriptor receives a {@link DefaultProjectLayout}. The returned layout is
- * configured with the supplied directory before it is returned.</p>
- *
- * <h2>Usage</h2>
- * <pre><code>
- * File directory = new File("path/to/project");
- * ProjectLayout layout = ProjectLayoutManager.detectProjectLayout(directory);
- * </code></pre>
- *
- * <p>Callers can use the returned layout directly or pass it to a
- * {@link ProjectProcessor} implementation for traversal.</p>
- *
- * @author Viktor Tovstyi
- * @since 0.0.2
+ * Detects the project layout to use for a project directory.
+ * <p>
+ * Layout providers are discovered through Java's service-provider mechanism
+ * and evaluated in priority order. If no provider recognizes a project, a
+ * {@link DefaultProjectLayout} is used.
  */
-public class ProjectLayoutManager {
+public final class ProjectLayoutManager {
 
-	/**
-	 * Prevents instantiation of this utility class.
-	 */
+	private static final Logger LOG = LoggerFactory.getLogger(ProjectLayoutManager.class.getName());
+	
+
+	private static final Comparator<ProjectLayoutProvider> PROVIDER_ORDER = new Comparator<ProjectLayoutProvider>() {
+		@Override
+		public int compare(ProjectLayoutProvider a, ProjectLayoutProvider b) {
+			int byPriority = Integer.compare(a.priority(), b.priority());
+			if (byPriority != 0) {
+				return byPriority;
+			}
+			return a.getClass().getName().compareTo(b.getClass().getName());
+		}
+	};
+
+	// Loaded once, sorted by priority, then class name for a deterministic
+	// tie-break.
+	private static final List<ProjectLayoutProvider> PROVIDERS = loadProviders(
+			ProjectLayoutManager.class.getClassLoader());
+
+	/** Prevents instantiation of this utility class. */
 	private ProjectLayoutManager() {
-		throw new IllegalStateException("Utility class");
 	}
 
-	/**
-	 * Detects the project layout from descriptors in the specified directory and
-	 * assigns that directory to the resulting layout.
-	 *
-	 * @param projectDir the project directory to analyze
-	 * @return a configured layout matching Maven, Gradle, JavaScript/TypeScript,
-	 *         Python, or the generic filesystem fallback
-	 * @throws FileNotFoundException if {@code projectDir} does not exist
-	 * @throws NullPointerException if {@code projectDir} is {@code null}
-	 */
-	public static ProjectLayout detectProjectLayout(File projectDir) throws FileNotFoundException {
-		Objects.requireNonNull(projectDir, "projectDir");
-		ProjectLayout projectLayout;
-		if (MavenProjectLayout.isMavenProject(projectDir)) {
-			projectLayout = new MavenProjectLayout();
-		} else if (GradleProjectLayout.isGradleProject(projectDir)) {
-			projectLayout = new GradleProjectLayout();
-		} else if (JScriptProjectLayout.isPackageJsonPresent(projectDir)) {
-			projectLayout = new JScriptProjectLayout();
-		} else if (PythonProjectLayout.isPythonProject(projectDir)) {
-			projectLayout = new PythonProjectLayout();
-		} else if (MSAccessProjectLayout.isAccessProject(projectDir)) {
-			projectLayout = new MSAccessProjectLayout();
-		} else if (projectDir.exists()) {
-			projectLayout = new DefaultProjectLayout();
-		} else {
-			throw new FileNotFoundException(projectDir.getAbsolutePath());
+	private static List<ProjectLayoutProvider> loadProviders(ClassLoader loader) {
+		List<ProjectLayoutProvider> list = new ArrayList<ProjectLayoutProvider>();
+		Iterator<ProjectLayoutProvider> it = ServiceLoader.load(ProjectLayoutProvider.class, loader).iterator();
+
+		while (true) {
+			try {
+				if (!it.hasNext()) {
+					break;
+				}
+				list.add(it.next());
+			} catch (ServiceConfigurationError e) {
+				// a broken provider must not break detection
+				LOG.warn("Skipping invalid ProjectLayoutProvider", e);
+			}
 		}
 
-		projectLayout.projectDir(projectDir);
-		return projectLayout;
+		Collections.sort(list, PROVIDER_ORDER);
+		return Collections.unmodifiableList(list);
 	}
 
+	/**
+	 * Detects the layout of a project using providers discovered by this
+	 * class's class loader.
+	 *
+	 * @param projectDir the directory of the project to inspect
+	 * @return the detected project layout, or the default layout if no provider
+	 *         supports the directory
+	 * @throws NullPointerException if {@code projectDir} is {@code null}
+	 * @throws FileNotFoundException if no provider supports the directory and it
+	 *         does not exist
+	 */
+	public static ProjectLayout detectProjectLayout(File projectDir) throws FileNotFoundException {
+		return detect(projectDir, PROVIDERS);
+	}
+
+	/**
+	 * Detects the layout of a project using providers discovered by the given
+	 * class loader. This overload is useful in plugin-style environments where
+	 * providers live in a different class loader.
+	 *
+	 * @param projectDir the directory of the project to inspect
+	 * @param loader the class loader used to discover layout providers
+	 * @return the detected project layout, or the default layout if no provider
+	 *         supports the directory
+	 * @throws NullPointerException if {@code projectDir} or {@code loader} is
+	 *         {@code null}
+	 * @throws FileNotFoundException if no provider supports the directory and it
+	 *         does not exist
+	 */
+	public static ProjectLayout detectProjectLayout(File projectDir, ClassLoader loader)
+			throws FileNotFoundException {
+		Objects.requireNonNull(loader, "loader");
+		return detect(projectDir, loadProviders(loader));
+	}
+
+	// package-private so tests can pass fake providers
+	static ProjectLayout detect(File projectDir, List<ProjectLayoutProvider> providers)
+			throws FileNotFoundException {
+		Objects.requireNonNull(projectDir, "projectDir");
+
+		ProjectLayout layout = null;
+		for (ProjectLayoutProvider provider : providers) {
+			boolean supported;
+			try {
+				supported = provider.supports(projectDir);
+			} catch (RuntimeException e) {
+				LOG.warn("Provider " + provider.getClass().getName() + " failed, skipping", e);
+				continue;
+			}
+			if (supported) {
+				layout = provider.create();
+				break;
+			}
+		}
+
+		if (layout == null) {
+			if (!projectDir.exists()) {
+				throw new FileNotFoundException(projectDir.getAbsolutePath());
+			}
+			layout = new DefaultProjectLayout(); // built-in fallback, independent of SPI
+		}
+
+		layout.projectDir(projectDir);
+		return layout;
+	}
 }
