@@ -16,25 +16,35 @@ title Project Layout - Component Diagram
 
 Person(developer, "Developer / Tool Integrator", "Uses the project layout API to inspect and process project structures.")
 
-System_Ext(projectFiles, "Project File System", "Project roots, source and test directories, documentation directories, modules, and supported descriptors: pom.xml, build.gradle, package.json, pyproject.toml, and vcs-options.json.")
-System_Ext(gradleBuild, "Gradle Build", "Provides the GradleProject model and child projects through a Tooling API connection.")
+System_Ext(projectFiles, "Project File System", "Project roots and supported descriptors: pom.xml, build.gradle, package.json, pyproject.toml, and vcs-options.json.")
+System_Ext(gradleBuild, "Gradle Build", "Provides the GradleProject model and child projects through the Tooling API.")
 
 Container_Boundary(projectLibrary, "Project Layout Library") {
-Boundary(projectCore, "org.machanism.machai.project") {
-    Component(projectProcessor, "ProjectProcessor", "Abstract Java component", "Detects layouts; recursively scans each reported module, or delegates directly to the subclass when modules are null.")
-    Component(projectLayoutManager, "ProjectLayoutManager", "Java utility", "Selects and configures the first matching layout in Maven, Gradle, JavaScript/TypeScript, Python, MS Access, then generic fallback order; fails for a missing project directory.")
-}
+    Boundary(projectCore, "org.machanism.machai.projectlayout") {
+        Component(projectProcessor, "ProjectProcessor", "Abstract Java component", "Detects a layout and recursively scans reported modules; processes the layout directly when its module list is null.")
+        Component(projectLayoutManager, "ProjectLayoutManager", "Java utility", "Loads layout providers with ServiceLoader, sorts them by priority, and returns the first matching layout; uses a built-in default if none matches and the directory exists.")
+    }
 
-Boundary(layoutComponents, "org.machanism.machai.project.layout") {
-    Component(projectLayout, "ProjectLayout", "Abstract Java component", "Defines the layout contract: project metadata, modules, source, test, and documentation roots; provides path and filesystem utilities with exclusions.")
-    Component(defaultLayout, "DefaultProjectLayout", "Java component", "Fallback layout whose module list is null and whose source, test, and documentation collections are empty; project processing therefore treats it as a leaf.")
-    Component(mavenLayout, "MavenProjectLayout", "Java component", "Reads Maven modules and identifiers from the model, derives production roots from build metadata/defaults, reads configured test roots, and supplies src/site as the documentation root.")
-    Component(gradleLayout, "GradleProjectLayout", "Java component", "Detects build.gradle, loads Gradle project children through the Tooling API, and exposes conventional src/main, src/test, and src/site roots.")
-    Component(jsLayout, "JScriptProjectLayout", "Java / Jackson", "Reads package.json, expands array-form workspace globs, and exposes the package identifier; source, test, and documentation roots are not inferred.")
-    Component(pythonLayout, "PythonProjectLayout", "Java / Tomlj", "Detects named public pyproject.toml projects, rejects classifiers containing Private, and provides empty source, test, and documentation collections without declaring modules.")
-    Component(msAccessLayout, "MSAccessProjectLayout", "Java component", "Detects msaccess-vcs-addin exports by vcs-options.json in the project root or an immediate child; exposes the export directory as a source root, with no modules, tests, or documentation roots.")
-    Component(pomReader, "PomReader", "Java / Maven Model API", "Parses and serializes Maven models, substitutes known properties, and carries forward licenses.")
-}
+    Boundary(providerComponents, "Project layout provider packages") {
+        Component(providerSpi, "ProjectLayoutProvider", "Java SPI", "Defines provider priority, project recognition, and fresh layout creation.")
+        Component(mavenProvider, "MavenProjectLayoutProvider", "Java component", "Recognizes projects containing pom.xml; priority 100.")
+        Component(gradleProvider, "GradleProjectLayoutProvider", "Java component", "Recognizes projects containing build.gradle; priority 200.")
+        Component(jsProvider, "JScriptProjectLayoutProvider", "Java component", "Recognizes projects containing package.json; priority 300.")
+        Component(pythonProvider, "PythonProjectLayoutProvider", "Java component", "Recognizes eligible named, non-private pyproject.toml projects; priority 400.")
+        Component(msAccessProvider, "MSAccessProjectLayoutProvider", "Java component", "Recognizes msaccess-vcs-addin exports with vcs-options.json in the root or an immediate child; priority 500.")
+        Component(defaultProvider, "DefaultProjectLayoutProvider", "Java component", "Catch-all provider for existing directories; checked last.")
+    }
+
+    Boundary(layoutComponents, "ProjectLayout implementations") {
+        Component(projectLayout, "ProjectLayout", "Abstract Java component", "Defines project metadata, modules, source, test, and documentation roots; provides filesystem/path utilities and exclusions.")
+        Component(defaultLayout, "DefaultProjectLayout", "Java component", "Fallback layout; returns null modules and empty source, test, and documentation collections.")
+        Component(mavenLayout, "MavenProjectLayout", "Java component", "Reads Maven modules and model metadata, derives production/test roots from build metadata and defaults, and supplies src/site as documentation root.")
+        Component(gradleLayout, "GradleProjectLayout", "Java component", "Loads Gradle child projects through the Tooling API and exposes conventional src/main, src/test, and src/site roots.")
+        Component(jsLayout, "JScriptProjectLayout", "Java / Jackson", "Reads package.json, expands array-form workspace globs, and exposes the package identifier; source, test, and documentation roots are not inferred.")
+        Component(pythonLayout, "PythonProjectLayout", "Java / Tomlj", "Detects named public pyproject.toml projects; module, source, test, and documentation roots are not inferred.")
+        Component(msAccessLayout, "MSAccessProjectLayout", "Java component", "Finds Access exports using vcs-options.json and exposes the export directory as a source root; no modules, tests, or documentation roots are defined.")
+        Component(pomReader, "PomReader", "Java / Maven Model API", "Parses and serializes Maven models, substitutes known properties, and carries forward licenses.")
+    }
 }
 
 Rel(developer, projectProcessor, "Starts project scanning with", "Java API")
@@ -43,14 +53,22 @@ Rel(developer, projectLayoutManager, "Requests layout detection from", "Java API
 Rel(projectProcessor, projectLayoutManager, "Detects a layout through")
 Rel(projectProcessor, projectLayout, "Processes folders using the layout contract")
 Rel(projectProcessor, projectProcessor, "Recursively scans each reported module")
-Rel(projectLayoutManager, projectFiles, "Checks project descriptors in detection order")
-Rel(projectLayoutManager, projectLayout, "Returns configured layout instance")
-Rel(projectLayoutManager, mavenLayout, "Selects when pom.xml is present")
-Rel(projectLayoutManager, gradleLayout, "Selects when build.gradle is present")
-Rel(projectLayoutManager, jsLayout, "Selects when package.json is present")
-Rel(projectLayoutManager, pythonLayout, "Selects when eligible pyproject.toml is present")
-Rel(projectLayoutManager, msAccessLayout, "Selects when vcs-options.json identifies an Access export")
-Rel(projectLayoutManager, defaultLayout, "Selects when no specialized layout matches")
+Rel(projectLayoutManager, providerSpi, "Discovers and evaluates providers through", "ServiceLoader")
+Rel(providerSpi, mavenProvider, "Implemented by")
+Rel(providerSpi, gradleProvider, "Implemented by")
+Rel(providerSpi, jsProvider, "Implemented by")
+Rel(providerSpi, pythonProvider, "Implemented by")
+Rel(providerSpi, msAccessProvider, "Implemented by")
+Rel(providerSpi, defaultProvider, "Implemented by")
+Rel(projectLayoutManager, projectFiles, "Providers inspect project descriptors in priority order")
+Rel(projectLayoutManager, projectLayout, "Returns the configured layout")
+
+Rel(mavenProvider, mavenLayout, "Creates")
+Rel(gradleProvider, gradleLayout, "Creates")
+Rel(jsProvider, jsLayout, "Creates")
+Rel(pythonProvider, pythonLayout, "Creates")
+Rel(msAccessProvider, msAccessLayout, "Creates")
+Rel(defaultProvider, defaultLayout, "Creates when no specialized provider matches")
 
 Rel_U(defaultLayout, projectLayout, "Extends")
 Rel_U(mavenLayout, projectLayout, "Extends")
@@ -59,15 +77,14 @@ Rel_U(jsLayout, projectLayout, "Extends")
 Rel_U(pythonLayout, projectLayout, "Extends")
 Rel_U(msAccessLayout, projectLayout, "Extends")
 
-Rel(projectLayout, projectFiles, "Lists directories and files, computes root-relative paths, and applies exclusions", "java.io.File / java.nio.file")
-Rel(mavenLayout, projectFiles, "Detects pom.xml and resolves source and test paths")
+Rel(projectLayout, projectFiles, "Lists files/directories, computes root-relative paths, and applies exclusions", "java.io.File / java.nio.file")
+Rel(mavenLayout, projectFiles, "Reads pom.xml and resolves source/test paths")
 Rel(mavenLayout, pomReader, "Uses for Maven metadata")
 Rel(pomReader, projectFiles, "Reads pom.xml", "java.io.FileReader")
-Rel(gradleLayout, projectFiles, "Detects build.gradle and conventional roots")
 Rel(gradleLayout, gradleBuild, "Loads GradleProject model and child projects", "Gradle Tooling API")
-Rel(jsLayout, projectFiles, "Detects and reads package.json and workspaces")
-Rel(pythonLayout, projectFiles, "Detects and reads pyproject.toml")
-Rel(msAccessLayout, projectFiles, "Detects vcs-options.json and identifies the export source directory")
+Rel(jsLayout, projectFiles, "Reads package.json and discovers workspaces")
+Rel(pythonLayout, projectFiles, "Reads pyproject.toml")
+Rel(msAccessLayout, projectFiles, "Locates vcs-options.json and export source directory")
 
 SHOW_LEGEND()
 @enduml

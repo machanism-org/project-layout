@@ -21,6 +21,13 @@ import org.apache.maven.model.Build;
 import org.apache.maven.model.Model;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.machanism.machai.projectlayout.DefaultProjectLayout;
+import org.machanism.machai.projectlayout.PomReader;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.gradle.GradleProjectLayout;
+import org.machanism.machai.projectlayout.js.JScriptProjectLayout;
+import org.machanism.machai.projectlayout.mvn.MavenProjectLayout;
+import org.machanism.machai.projectlayout.python.PythonProjectLayout;
 
 /** Additional behavioral tests for the layout implementations and their error paths. */
 class LayoutCoverageCompletionTest {

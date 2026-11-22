@@ -1,4 +1,4 @@
-package org.machanism.machai.project.layout;
+package org.machanism.machai.projectlayout.mvn;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -11,6 +11,8 @@ import org.apache.maven.model.Build;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.Parent;
 import org.gradle.internal.impldep.javax.annotation.Nullable;
+import org.machanism.machai.projectlayout.PomReader;
+import org.machanism.machai.projectlayout.ProjectLayout;
 
 /**
  * A Maven-specific {@link ProjectLayout} implementation.

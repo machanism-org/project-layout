@@ -1,4 +1,4 @@
-package org.machanism.machai.project;
+package org.machanism.machai.projectlayout;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -11,9 +11,7 @@ import java.util.Objects;
 import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 
-import org.machanism.machai.project.layout.DefaultProjectLayout;
-import org.machanism.machai.project.layout.ProjectLayout;
-import org.machanism.machai.project.provider.ProjectLayoutProvider;
+import org.machanism.machai.projectlayout.provider.ProjectLayoutProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

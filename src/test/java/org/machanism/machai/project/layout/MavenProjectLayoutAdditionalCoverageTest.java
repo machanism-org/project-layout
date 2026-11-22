@@ -18,6 +18,7 @@ import org.apache.maven.model.Model;
 import org.apache.maven.model.Parent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.machanism.machai.projectlayout.mvn.MavenProjectLayout;
 
 class MavenProjectLayoutAdditionalCoverageTest {
 

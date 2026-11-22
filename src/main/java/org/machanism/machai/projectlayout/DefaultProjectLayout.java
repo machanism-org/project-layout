@@ -1,4 +1,4 @@
-package org.machanism.machai.project.layout;
+package org.machanism.machai.projectlayout;
 
 import java.io.File;
 import java.util.Collections;

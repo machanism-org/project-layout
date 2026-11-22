@@ -16,6 +16,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.machanism.machai.projectlayout.DefaultProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.mvn.MavenProjectLayout;
 
 class ProjectLayoutTest {
 
@@ -60,7 +63,7 @@ class ProjectLayoutTest {
 		List<String> modules = layout.getModules();
 
 		// Assert
-		assertEquals(ProjectLayout.NO_MODULES, modules);
+		assertEquals(null, modules);
 	}
 
 	@Test

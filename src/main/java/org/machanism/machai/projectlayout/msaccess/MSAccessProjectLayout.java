@@ -1,9 +1,11 @@
-package org.machanism.machai.project.layout;
+package org.machanism.machai.projectlayout.msaccess;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import org.machanism.machai.projectlayout.ProjectLayout;
 
 /**
  * Detects MS Access projects managed with the
@@ -19,10 +21,10 @@ import java.util.List;
  * </p>
  *
  * <p>
- * Exported database objects (VBA modules, forms, reports, queries, macros,
- * table definitions) are reported as source directories. The add-in does not
- * define documentation or test directories, so those accessors return empty
- * lists.
+ * The export folder is reported as the source location; its exported database
+ * objects (VBA modules, forms, reports, queries, macros, and table definitions)
+ * remain organized beneath that location. The add-in does not define
+ * documentation or test directories, so those accessors return empty lists.
  * </p>
  *
  * @author Viktor Tovstyi
@@ -90,15 +92,18 @@ public class MSAccessProjectLayout extends ProjectLayout {
 	}
 
 	/**
-	 * Returns source directories exported by msaccess-vcs-addin.
+	 * Returns the source location exported by msaccess-vcs-addin.
 	 *
 	 * <p>
-	 * Paths are relative to the project directory and only existing folders
-	 * (modules, forms, reports, queries, macros, tables, table definitions,
-	 * relations) are included.
+	 * The returned path identifies the export folder containing
+	 * {@code vcs-options.json}, relative to the project directory. If the
+	 * configuration file is directly in the project directory, the returned path
+	 * is the empty string; if it is in an immediate child directory, that
+	 * directory's name is returned.
 	 * </p>
 	 *
-	 * @return list of existing export subdirectories; empty if none are found
+	 * @return a list containing the detected export-folder path, or an empty list
+	 *         when no export folder is found
 	 */
 	@Override
 	public List<String> getSources() {

@@ -15,6 +15,7 @@ import java.util.Set;
 import org.apache.maven.model.Build;
 import org.apache.maven.model.Model;
 import org.junit.jupiter.api.Test;
+import org.machanism.machai.projectlayout.mvn.MavenProjectLayout;
 
 /**
  * Targets the remaining branch-coverage gaps in {@link MavenProjectLayout}.

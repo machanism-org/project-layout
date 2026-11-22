@@ -16,12 +16,13 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.machanism.machai.project.layout.DefaultProjectLayout;
-import org.machanism.machai.project.layout.GradleProjectLayout;
-import org.machanism.machai.project.layout.JScriptProjectLayout;
-import org.machanism.machai.project.layout.MavenProjectLayout;
-import org.machanism.machai.project.layout.ProjectLayout;
-import org.machanism.machai.project.layout.PythonProjectLayout;
+import org.machanism.machai.projectlayout.DefaultProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayoutManager;
+import org.machanism.machai.projectlayout.gradle.GradleProjectLayout;
+import org.machanism.machai.projectlayout.js.JScriptProjectLayout;
+import org.machanism.machai.projectlayout.mvn.MavenProjectLayout;
+import org.machanism.machai.projectlayout.python.PythonProjectLayout;
 
 class ProjectLayoutManagerTest {
 

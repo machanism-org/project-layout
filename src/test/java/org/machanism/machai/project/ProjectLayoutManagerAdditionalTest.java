@@ -10,8 +10,9 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.machanism.machai.project.layout.DefaultProjectLayout;
-import org.machanism.machai.project.layout.ProjectLayout;
+import org.machanism.machai.projectlayout.DefaultProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayoutManager;
 
 /** Focused tests for descriptor edge cases at the package boundary. */
 class ProjectLayoutManagerAdditionalTest {
@@ -44,5 +45,33 @@ class ProjectLayoutManagerAdditionalTest {
         // Assert
         assertInstanceOf(DefaultProjectLayout.class, layout);
         assertEquals(file.toFile(), layout.getProjectDir());
+    }
+
+    @Test
+    void detectProjectLayoutWithLoader_shouldRejectNullLoader() {
+        // Arrange
+        ClassLoader loader = null;
+
+        // Act
+        NullPointerException exception = assertThrows(NullPointerException.class,
+                () -> ProjectLayoutManager.detectProjectLayout(temporaryDirectory.toFile(), loader));
+
+        // Assert
+        assertEquals("loader", exception.getMessage());
+    }
+
+    @Test
+    void detectProjectLayoutWithLoader_shouldUseDefaultLayoutWhenLoaderHasNoProviders() throws Exception {
+        // Arrange
+        ClassLoader isolatedLoader = new ClassLoader(null) {
+            // No parent resources or application service-provider registrations.
+        };
+
+        // Act
+        ProjectLayout layout = ProjectLayoutManager.detectProjectLayout(temporaryDirectory.toFile(), isolatedLoader);
+
+        // Assert
+        assertInstanceOf(DefaultProjectLayout.class, layout);
+        assertEquals(temporaryDirectory.toFile(), layout.getProjectDir());
     }
 }

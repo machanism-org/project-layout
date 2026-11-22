@@ -10,7 +10,8 @@ import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.machanism.machai.project.layout.ProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.ProjectProcessor;
 
 /** Additional contract tests for the package-level processor orchestration. */
 class ProjectProcessorContractTest {

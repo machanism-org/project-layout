@@ -10,6 +10,7 @@ import java.nio.file.Files;
 
 import org.apache.maven.model.Model;
 import org.junit.jupiter.api.Test;
+import org.machanism.machai.projectlayout.mvn.MavenProjectLayout;
 
 class MavenProjectLayoutModelFallbackTest {
 

@@ -1,4 +1,4 @@
-package org.machanism.machai.project.layout;
+package org.machanism.machai.projectlayout.python;
 
 import java.io.File;
 import java.io.IOException;
@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 import org.apache.commons.lang3.Strings;
+import org.machanism.machai.projectlayout.ProjectLayout;
 import org.tomlj.Toml;
 import org.tomlj.TomlArray;
 import org.tomlj.TomlParseResult;

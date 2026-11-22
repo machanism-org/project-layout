@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import org.apache.maven.model.License;
 import org.apache.maven.model.Model;
 import org.junit.jupiter.api.Test;
+import org.machanism.machai.projectlayout.PomReader;
 
 class PomReaderAdditionalCoverageTest {
 

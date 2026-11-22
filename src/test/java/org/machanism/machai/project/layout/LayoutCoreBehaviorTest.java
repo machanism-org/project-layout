@@ -22,6 +22,12 @@ import org.apache.maven.model.Parent;
 import org.apache.maven.model.Resource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.machanism.machai.projectlayout.DefaultProjectLayout;
+import org.machanism.machai.projectlayout.PomReader;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.js.JScriptProjectLayout;
+import org.machanism.machai.projectlayout.mvn.MavenProjectLayout;
+import org.machanism.machai.projectlayout.python.PythonProjectLayout;
 
 /** Focused unit tests for core, non-integration layout behavior. */
 class LayoutCoreBehaviorTest {
@@ -67,7 +73,7 @@ class LayoutCoreBehaviorTest {
         assertEquals(".", same);
         assertEquals(tempDir.toFile(), layout.getProjectDir());
         // SonarQube java:S3415: keep expected and actual assertion arguments in their required order.
-        assertEquals(ProjectLayout.NO_MODULES, new ProjectLayout() {
+        assertEquals(null, new ProjectLayout() {
             @Override
             public java.util.Collection<String> getSources() { return Collections.emptyList(); }
             @Override
@@ -93,7 +99,7 @@ class LayoutCoreBehaviorTest {
         JScriptProjectLayout unset = new JScriptProjectLayout();
 
         // Assert
-        assertEquals(ProjectLayout.NO_MODULES, modules);
+        assertEquals(null, modules);
         assertTrue(sources.isEmpty());
         assertTrue(configured.getDocuments().isEmpty());
         assertTrue(configured.getTests().isEmpty());
@@ -200,7 +206,7 @@ class LayoutCoreBehaviorTest {
         boolean present = MavenProjectLayout.isMavenProject(tempDir.toFile());
 
         // Assert
-        assertEquals(ProjectLayout.NO_MODULES, modules);
+        assertEquals(null, modules);
         assertFalse(absent);
         assertTrue(present);
         assertNull(layout.getParentId());

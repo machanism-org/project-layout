@@ -1,4 +1,4 @@
-package org.machanism.machai.project.layout;
+package org.machanism.machai.projectlayout.js;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,6 +14,7 @@ import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
+import org.machanism.machai.projectlayout.ProjectLayout;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

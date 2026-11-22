@@ -1,0 +1,6 @@
+org.machanism.machai.projectlayout.mvn.MavenProjectLayoutProvider
+org.machanism.machai.projectlayout.gradle.GradleProjectLayoutProvider
+org.machanism.machai.projectlayout.js.JScriptProjectLayoutProvider
+org.machanism.machai.projectlayout.msaccess.MSAccessProjectLayoutProvider
+org.machanism.machai.projectlayout.python.PythonProjectLayoutProvider
+org.machanism.machai.projectlayout.provider.DefaultProjectLayoutProvider

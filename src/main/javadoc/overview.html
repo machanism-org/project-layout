@@ -8,85 +8,124 @@
     <H1>Project Layout</H1>
 
     <P>
-      <STRONG>Project Layout</STRONG> is a small utility library for describing and
-      working with conventional project directory layouts&mdash;including sources,
-      resources, tests, and documentation&mdash;in a consistent way. It is intended
-      for build tooling and plugins that need to locate well-known folders reliably
-      across different projects. Project Layout supports all types of project files,
-      including source code, documentation, project site content, and other relevant
-      files.
+      <STRONG>Project Layout</STRONG> is a Java utility library for describing and
+      detecting project directory layouts across technology stacks. It provides
+      build tools, scanners, generators, validation utilities, and plugins with a
+      shared model for locating familiar folders and modules, reducing duplicated
+      filesystem rules and configuration drift while making project-structure
+      discovery easier to maintain and adapt. Project Layout supports all types of
+      project files, including source code, documentation, project site content,
+      and other relevant files.
     </P>
 
     <H2>Architecture and behavior</H2>
     <P>
-      The <CODE>org.machanism.machai.project</CODE> package provides the entry points
-      for layout detection and recursive processing. <CODE>ProjectLayoutManager</CODE>
-      detects the project type and creates a configured
-      <CODE>org.machanism.machai.project.layout.ProjectLayout</CODE>, while
-      <CODE>ProjectProcessor</CODE> provides reusable recursive processing of a project
-      and its discovered modules. The layout abstraction keeps consumers independent
-      of build-system-specific metadata and path conventions.
+      The <CODE>org.machanism.machai.projectlayout</CODE> package defines the
+      common <CODE>ProjectLayout</CODE> abstraction, the
+      <CODE>ProjectLayoutManager</CODE> detection entry point, and
+      <CODE>ProjectProcessor</CODE> for recursive module traversal. Layout
+      implementations expose project-root-relative source, test, and documentation
+      paths, together with project identity and module information where supported.
+      Resolve returned relative paths against the configured project root.
     </P>
     <P>
-      <CODE>ProjectLayoutManager</CODE> checks <CODE>pom.xml</CODE>,
-      <CODE>build.gradle</CODE>, <CODE>package.json</CODE>, and
-      <CODE>pyproject.toml</CODE>, in that order, and selects the matching Maven,
-      Gradle, JavaScript/TypeScript, or Python implementation. An existing directory
-      without a recognized descriptor uses the filesystem-based
-      <CODE>DefaultProjectLayout</CODE>; a missing directory is rejected.
+      <CODE>ProjectLayoutManager</CODE> discovers implementations through Java's
+      service-provider mechanism and evaluates providers by ascending priority,
+      using provider class name to break ties. Built-in providers recognize Maven
+      projects with <CODE>pom.xml</CODE>, Gradle projects with
+      <CODE>build.gradle</CODE>, JavaScript or TypeScript projects with
+      <CODE>package.json</CODE>, Python projects with <CODE>pyproject.toml</CODE>,
+      and Microsoft Access exports containing <CODE>vcs-options.json</CODE>. An
+      existing directory not recognized by a specialized provider uses
+      <CODE>DefaultProjectLayout</CODE>; detection fails with
+      <CODE>FileNotFoundException</CODE> when the unrecognized directory does not
+      exist. Applications can add providers using Java's service-provider
+      mechanism.
     </P>
     <P>
-      Every <CODE>ProjectLayout</CODE> is configured with a project root and exposes
-      root-relative locations for production sources, tests, and documentation, as
-      well as module and project identity information where the underlying metadata
-      supplies it. Maven layouts read POM build roots, resources, coordinates, parent
-      information, and modules. Gradle layouts use the Tooling API for project and
-      child-module names and conventional source roots. JavaScript/TypeScript layouts
-      discover array-form package workspaces, and Python layouts recognize public
-      named projects declared in <CODE>pyproject.toml</CODE>. The default layout uses
-      filesystem conventions. Callers should resolve returned path strings against the
-      configured project root.
+      Available layout information depends on the implementation. Maven reads POM
+      metadata, source and resource roots, test roots, and modules for projects
+      using POM packaging. Gradle obtains project and child-project information
+      through the Tooling API and uses conventional source roots. JavaScript and
+      TypeScript layouts discover workspace modules declared with array-form
+      <CODE>workspaces</CODE> patterns. Python recognizes public named projects
+      declared in <CODE>pyproject.toml</CODE>. The Microsoft Access layout reports
+      the detected export folder as a source location. JavaScript/TypeScript,
+      Python, and the default layout do not infer source, test, or documentation
+      roots; Microsoft Access does not infer test or documentation roots.
     </P>
     <P>
-      To process a repository, extend <CODE>ProjectProcessor</CODE> and implement its
-      folder-processing operation. The processor applies that operation to a leaf
-      project, or traverses the modules reported by a parent layout. This makes one
-      operation reusable across a repository and its discovered child projects. A
-      <CODE>null</CODE> module list identifies a leaf and invokes the processing hook;
-      an empty module list identifies a parent with no modules and does not invoke it.
+      Extend <CODE>ProjectProcessor</CODE> to define work for a leaf project. Its
+      traversal processes a layout directly when its module list is
+      <CODE>null</CODE>; a non-null list is traversed recursively, and an empty
+      list does not invoke the leaf processing hook. This supports reusable
+      processing across repository modules while leaving project-specific work to
+      the caller.
     </P>
 
     <H2>Principal types</H2>
     <P>
-      The following class diagram shows the principal detection, processing, and layout
-      types. It illustrates how <CODE>ProjectLayoutManager</CODE> and
-      <CODE>ProjectProcessor</CODE> use the common <CODE>ProjectLayout</CODE> abstraction
-      and its Maven, Gradle, JavaScript/TypeScript, Python, and default implementations.
+      The following class diagram shows the principal detection, provider,
+      processing, and layout types and their relationships, including the Maven,
+      Gradle, JavaScript/TypeScript, Python, Microsoft Access, and default
+      implementations.
     </P>
     <P>
       <IMG SRC="../images/class-diagram.png"
            style="max-width: 100%; height: auto;"
-           ALT="Class diagram showing ProjectLayoutManager and ProjectProcessor working with ProjectLayout and its Maven, Gradle, JavaScript, Python, and default implementations.">
+           ALT="Class diagram showing ProjectLayoutManager and ProjectProcessor using project-layout providers and the ProjectLayout abstraction, with Maven, Gradle, JavaScript, Python, Microsoft Access, and default implementations.">
     </P>
 
     <H2>Packages</H2>
     <DL>
-      <DT><A HREF="org/machanism/machai/project/package-summary.html">org.machanism.machai.project</A></DT>
+      <DT><A HREF="org/machanism/machai/projectlayout/package-summary.html">org.machanism.machai.projectlayout</A></DT>
       <DD>
-        Coordinates project-layout detection and caller-defined recursive processing of
-        projects and their modules. <CODE>ProjectLayoutManager</CODE> selects a layout
-        using deterministic descriptor precedence, and <CODE>ProjectProcessor</CODE>
-        supplies the traversal workflow and processing extension point.
+        Defines the common layout API, provider-based layout detection, the
+        filesystem fallback, and recursive module processing. Layouts expose
+        project-root-relative locations and metadata according to their
+        implementation.
       </DD>
 
-      <DT><A HREF="org/machanism/machai/project/layout/package-summary.html">org.machanism.machai.project.layout</A></DT>
+      <DT><A HREF="org/machanism/machai/projectlayout/provider/package-summary.html">org.machanism.machai.projectlayout.provider</A></DT>
       <DD>
-        Defines the common project-layout abstraction, Maven, Gradle,
-        JavaScript/TypeScript, Python, and fallback implementations, and Maven
-        descriptor support. Layouts provide root-relative source, test, and
-        documentation locations, metadata-derived identity, module discovery where
-        supported, and shared filesystem utilities. <CODE>PomReader</CODE> parses and
-        serializes Maven models.
+        Defines the provider contract for prioritizing layout implementations,
+        recognizing project directories, and creating layouts. Concrete providers
+        integrate the supported project formats with detection.
+      </DD>
+
+      <DT><A HREF="org/machanism/machai/projectlayout/mvn/package-summary.html">org.machanism.machai.projectlayout.mvn</A></DT>
+      <DD>
+        Reads Maven POM models and provides Maven project identity, parent and
+        module information, source and resource directories, test directories,
+        and the conventional site documentation directory.
+      </DD>
+
+      <DT><A HREF="org/machanism/machai/projectlayout/gradle/package-summary.html">org.machanism.machai.projectlayout.gradle</A></DT>
+      <DD>
+        Integrates Gradle builds through the Tooling API, exposing project and
+        direct child-project names along with conventional production, test, and
+        documentation roots; custom source sets are not inspected.
+      </DD>
+
+      <DT><A HREF="org/machanism/machai/projectlayout/js/package-summary.html">org.machanism.machai.projectlayout.js</A></DT>
+      <DD>
+        Recognizes JavaScript and TypeScript projects described by
+        <CODE>package.json</CODE> and discovers workspace modules from array-form
+        <CODE>workspaces</CODE> patterns when matching directories contain their
+        own package descriptor.
+      </DD>
+
+      <DT><A HREF="org/machanism/machai/projectlayout/python/package-summary.html">org.machanism.machai.projectlayout.python</A></DT>
+      <DD>
+        Recognizes public named Python projects in <CODE>pyproject.toml</CODE>;
+        source, test, and documentation roots are not currently inferred.
+      </DD>
+
+      <DT><A HREF="org/machanism/machai/projectlayout/msaccess/package-summary.html">org.machanism.machai.projectlayout.msaccess</A></DT>
+      <DD>
+        Detects Microsoft Access exports identified by
+        <CODE>vcs-options.json</CODE> in the project directory or an immediate
+        child, and reports the matching export folder as a source location.
       </DD>
     </DL>
   </BODY>

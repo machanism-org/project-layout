@@ -18,80 +18,73 @@ To clone and set up this project locally, follow these steps:
    mvn clean install
    ```
 
-Project Layout is a Java utility library for describing, detecting, and working with conventional project directory layouts. It gives build tooling, repository scanners, generators, validators, documentation tooling, and indexers a shared way to locate sources, tests, resources, documentation, and modules across project ecosystems.
-
-## Project Structure
-
-The component design centers on a shared layout contract that exposes project roots, modules, source, test, and documentation roots, relative paths, exclusions, and temporary storage. `ProjectLayoutManager` selects the first matching Maven, Gradle, JavaScript/TypeScript, Python, or fallback implementation from project metadata, while `ProjectProcessor` detects layouts, recursively scans their modules, and delegates processing of leaf projects.
-
-The library is organized around the following components:
-
-- `ProjectLayout`: common contract for project roots, modules, source, test, resource, and documentation paths.
-- `ProjectLayoutManager`: selects Maven, Gradle, JavaScript/TypeScript, Python, or fallback layouts based on project markers.
-- `ProjectProcessor`: recursively processes detected modules and delegates leaf-project work to subclasses.
-- Specialized layouts and metadata readers: provide ecosystem-specific discovery through Maven models, the Gradle Tooling API, Jackson, and Tomlj.
-
-Specialized layouts preserve each ecosystem's discovery rules: Maven metadata is read through a dedicated model reader, Gradle child projects are loaded through the Tooling API, and JavaScript and Python metadata are inspected through JSON and TOML parsers. The shared layout contract handles filesystem traversal, relative-path conversion, exclusions, and temporary working-directory setup, while project processing and layout detection emit diagnostics through SLF4J. Consumers can therefore use one API across project ecosystems.
+Project Layout is a Java library that detects and models conventional project directory structures, giving build tools and repository utilities a shared way to discover project metadata, modules, and source-related paths.
 
 ## Introduction
 
-Build tooling often needs to locate sources, tests, resources, documentation, and modules, but hard-coding these conventions couples each tool to a particular ecosystem. Project Layout centralizes these conventions behind reusable layout implementations so tools can inspect diverse repositories through one API.
+Project Layout is a Java utility library for describing, detecting, and working with conventional project directory layouts. It provides a shared model for locating source, test, resource, documentation, and module paths across different technology stacks. Build tooling, repository scanners, generators, validation utilities, and plugins can use the same API rather than each implementing its own project-structure rules.
 
-This approach reduces duplicated path-handling logic, configuration drift, and maintenance effort. It is suited to build plugins, repository scanners, code generators, documentation tooling, validation workflows, and indexers that must reliably work with different project structures.
+Centralizing these conventions reduces duplicated filesystem logic and configuration drift, and makes project-structure discovery easier to maintain across diverse repositories.
 
 ## Overview
 
-The library provides concrete strategies for Maven, Gradle, JavaScript, Python, and a default fallback project structure. `ProjectLayoutManager` detects and configures the first matching layout for a project root, while `ProjectProcessor` supports recursive processing of discovered modules.
+`ProjectLayoutManager` discovers service-loaded layout providers and evaluates them in priority order: Maven, Gradle, JavaScript/TypeScript, Python, and MS Access. If no specialized provider recognizes an existing directory, the manager uses the default filesystem layout. If no provider recognizes a directory that does not exist, detection throws `FileNotFoundException`.
 
-Each implementation exposes project-relative paths through the common `ProjectLayout` abstraction. Maven layouts read Maven-model metadata, Gradle layouts use the Gradle Tooling API, JavaScript layouts read workspace metadata, and Python layouts recognize eligible Python project metadata. Tools can therefore focus on their own analysis or generation work rather than on ecosystem-specific directory rules.
+The `ProjectLayout` contract exposes project metadata, modules, root-relative source, test, and documentation paths, path utilities, and filesystem traversal with configurable exclusions. The detected information depends on the project ecosystem:
+
+- Maven layouts read project metadata and, for `pom` packaging, discover modules and production/test paths.
+- Gradle layouts use the Gradle Tooling API to load project and child-project information and expose conventional source, test, and documentation roots. Custom source sets are not parsed.
+- JavaScript/TypeScript layouts inspect workspace metadata and discover matching workspace modules; they do not infer source, test, or documentation roots.
+- Python layouts recognize eligible named, non-private projects but do not infer modules or source, test, and documentation roots.
+- MS Access layouts recognize supported exports and expose the detected export directory as a source path; they do not infer modules, tests, or documentation roots.
+- The default layout provides filesystem-based fallback behavior and does not infer modules or source, test, and documentation roots.
+
+### Project Structure
+
+The component design centers on the `ProjectLayout` contract, which defines common project metadata, modules, source, test, and documentation paths, along with path and filesystem utilities. `ProjectLayoutManager` discovers and orders `ProjectLayoutProvider` implementations to select the appropriate ecosystem layout, and uses a filesystem-based fallback for existing directories without a specialized match. Maven, Gradle, JavaScript/TypeScript, Python, and MS Access layouts encapsulate their ecosystem-specific detection and metadata handling, supported by the Maven model reader, Gradle Tooling API, and JSON/TOML parsing integrations. `ProjectProcessor` recursively visits reported modules and delegates leaf-project processing to a consumer-provided hook.
 
 ## Key Features
 
-- Common API for project roots, modules, source roots, test roots, resource roots, and documentation roots
-- Layout detection for Maven, Gradle, JavaScript/TypeScript, and Python projects
-- Filesystem-based default fallback for projects without a supported descriptor
-- Maven module and metadata support through a dedicated model reader
-- Gradle child-project discovery through the Tooling API
+- Common API for project metadata, modules, and root-relative source, test, and documentation paths
+- Ordered, service-loaded detection for Maven, Gradle, JavaScript/TypeScript, Python, and MS Access projects
+- Filesystem-based default layout when no specialized provider matches an existing directory
+- Maven metadata and module discovery, plus Gradle child-project discovery
 - JavaScript workspace and Python project metadata support
-- Recursive module processing for scanners and other repository tooling
+- Root-relative path utilities and recursive filesystem traversal with configurable exclusions
+- Recursive module processing with a subclass hook for leaf-project work
 
 ## Usage
 
 ### Prerequisites
 
-- Java 8 or later
-- Maven 3.x or later to build the library or consume it from a Maven project
+- JDK 8 or later; the library targets Java 8 bytecode
+- Maven 3.x or later to build the library or resolve it as a dependency
 - Access to Maven Central or another repository containing `org.machanism.machai:project-layout`
-- A project directory whose structure needs to be resolved or analyzed
+- A project directory whose structure should be detected or analyzed
+- For Gradle model inspection, a usable Gradle build; loading its model may require access to a Gradle distribution and configured dependency repositories
 
-### Add the Dependency
+No hosted service is needed for local project-layout detection. Network access may be required to resolve Maven dependencies or a Gradle distribution.
 
-Add Project Layout to the plugin, scanner, generator, or application that needs project-structure resolution:
+### Add the Dependency and Detect a Layout
+
+Project Layout is a library, not an executable Maven plugin, and does not provide a Maven goal of its own. Add it as a dependency to the plugin, scanner, generator, or application that needs to inspect project structure:
 
 ```xml
 <dependency>
   <groupId>org.machanism.machai</groupId>
   <artifactId>project-layout</artifactId>
-  <version>1.4.2</version>
+  <version>1.4.3</version>
 </dependency>
 ```
 
-Build and verify the library from the project root with Maven:
-
-```bash
-mvn clean verify
-```
-
-### Detect and Use a Layout
-
-Configure a target repository directory and let the layout manager select the appropriate implementation:
+Detect a layout and resolve its source paths against the configured project root:
 
 ```java
 import java.io.File;
 import java.io.FileNotFoundException;
 
-import org.machanism.machai.project.ProjectLayoutManager;
-import org.machanism.machai.project.layout.ProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayoutManager;
 
 File projectDirectory = new File("path/to/project");
 try {
@@ -100,25 +93,35 @@ try {
         File sourceDirectory = new File(layout.getProjectDir(), sourceRoot);
         System.out.println(sourceDirectory);
     }
+    // getTests() and getDocuments() provide additional root-relative paths.
 } catch (FileNotFoundException e) {
     // Handle a project directory that does not exist.
 }
 ```
 
+To build and verify this library from the project root, run:
+
+```bash
+mvn clean verify
+```
+
+This builds the library; it does not run layout detection. Call the Java API from your application or a consuming plugin's implemented goal to inspect a target repository.
+
 ### Typical Workflow
 
-1. Add `project-layout` to the tool that needs to inspect a repository.
-2. Identify the target project root.
-3. Detect its layout with `ProjectLayoutManager`, or choose a specific layout implementation when appropriate.
-4. Obtain module, source, test, resource, and documentation roots from the layout.
-5. Resolve the returned paths against the configured project root and use them for analysis, generation, validation, or indexing.
-6. For multi-module projects, detect and process each module layout separately.
+1. Add `project-layout` as a dependency to the tool that needs to inspect a repository.
+2. Identify the target project root directory.
+3. Call `ProjectLayoutManager.detectProjectLayout(projectDirectory)` to select a supported layout, or instantiate a specific layout implementation when appropriate.
+4. Read the module, source, test, and documentation paths provided by the layout, and resolve root-relative paths against `getProjectDir()`. Handle empty collections when a layout does not infer particular roots.
+5. Use the resolved paths for analysis, generation, documentation, validation, or indexing.
+6. For recursive processing, extend `org.machanism.machai.projectlayout.ProjectProcessor`, implement `processFolder(ProjectLayout)`, and call `scanFolder(File)`. A layout with a `null` module list is processed directly; a non-null list is traversed recursively, and an empty list does not invoke the leaf-processing hook.
 
 ## Resources
 
 - [Maven Central](https://central.sonatype.com/artifact/org.machanism.machai/project-layout)
 - [Bindex metadata](https://raw.githubusercontent.com/machanism-org/project-layout/refs/heads/main/bindex.json)
 - [Machai Project Page](https://machai.machanism.org/project-layout)
-- [GitHub repository](https://github.com/machanism-org/machai)
-- [Source repository](https://github.com/machanism-org/machai.git)
-- [Issue tracker](https://github.com/machanism-org/machai/issues)
+- [Machai Platform](https://machai.machanism.org/)
+- [GitHub repository](https://github.com/machanism-org/project-layout)
+- [Source repository](https://github.com/machanism-org/project-layout.git)
+- [Issue tracker](https://github.com/machanism-org/project-layout/issues)

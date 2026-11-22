@@ -20,6 +20,12 @@ import org.apache.maven.model.Model;
 import org.apache.maven.model.Resource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.machanism.machai.projectlayout.DefaultProjectLayout;
+import org.machanism.machai.projectlayout.PomReader;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.gradle.GradleProjectLayout;
+import org.machanism.machai.projectlayout.js.JScriptProjectLayout;
+import org.machanism.machai.projectlayout.mvn.MavenProjectLayout;
 
 /**
  * Contract and boundary tests for the layout implementations in this package.

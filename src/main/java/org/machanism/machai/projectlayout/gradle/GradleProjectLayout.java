@@ -1,4 +1,4 @@
-package org.machanism.machai.project.layout;
+package org.machanism.machai.projectlayout.gradle;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -11,6 +11,7 @@ import org.gradle.tooling.GradleConnector;
 import org.gradle.tooling.ProjectConnection;
 import org.gradle.tooling.model.DomainObjectSet;
 import org.gradle.tooling.model.GradleProject;
+import org.machanism.machai.projectlayout.ProjectLayout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -77,8 +78,8 @@ public class GradleProjectLayout extends ProjectLayout {
 	/**
 	 * Returns a list of child module names for multi-project Gradle builds.
 	 *
-	 * @return child project names (root-relative module identifiers), or
-	 *         {@code null} if the build has no children or cannot be loaded
+	 * @return child project names, or the shared empty module list if the build has no
+	 *         children or its model cannot be loaded
 	 */
 	@Override
 	public List<String> getModules() {

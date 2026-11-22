@@ -18,6 +18,11 @@ import org.apache.maven.model.Model;
 import org.apache.maven.model.Resource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.machanism.machai.projectlayout.DefaultProjectLayout;
+import org.machanism.machai.projectlayout.PomReader;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.gradle.GradleProjectLayout;
+import org.machanism.machai.projectlayout.mvn.MavenProjectLayout;
 
 /** Additional boundary and error-path tests for the layout implementations. */
 class LayoutEdgeCaseCoverageTest {
@@ -79,7 +84,7 @@ class LayoutEdgeCaseCoverageTest {
         assertEquals(Collections.singletonList("src/site"), layout.getDocuments());
         assertEquals(Collections.singletonList("src/test"), layout.getTests());
         // SonarQube java:S3415: keep expected and actual assertion arguments in their required order.
-        assertEquals(ProjectLayout.NO_MODULES, layout.getModules());
+        assertEquals(null, layout.getModules());
         assertEquals("", layout.getProjectId());
         assertEquals("", layout.getProjectName());
     }

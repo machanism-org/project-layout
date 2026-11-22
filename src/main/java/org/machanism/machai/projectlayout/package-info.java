@@ -1,48 +1,49 @@
 /**
- * Detects project layouts and traverses project module trees.
+ * Detects project layouts, describes project roots, and traverses declared
+ * project modules.
  *
- * <p>{@link ProjectLayoutManager} is the package's layout-detection entry
- * point. It examines a directory for descriptors in this order: Maven
- * ({@code pom.xml}), Gradle ({@code build.gradle}), JavaScript or TypeScript
- * ({@code package.json}), and Python ({@code pyproject.toml}). An existing
- * directory without a recognized descriptor uses
- * {@link org.machanism.machai.project.layout.DefaultProjectLayout}; a missing
- * directory causes {@link java.io.FileNotFoundException}.</p>
+ * <p>{@link ProjectLayout} is the common abstraction for a configured project
+ * root and build-system-specific layout information. Implementations expose
+ * production-source, test-source, and documentation locations, and may provide
+ * module paths and project metadata. Paths returned by layout accessors are
+ * generally relative to {@link ProjectLayout#getProjectDir()}; resolve them
+ * against that root before accessing the filesystem. The exact paths and the
+ * metadata available depend on the concrete implementation.</p>
  *
- * <p>{@link ProjectProcessor} is the traversal entry point. It detects the
- * root layout and recursively scans every module returned by
- * {@link org.machanism.machai.project.layout.ProjectLayout#getModules()}.
- * A {@code null} module list identifies a leaf and invokes
- * {@link ProjectProcessor#processFolder(org.machanism.machai.project.layout.ProjectLayout)}.
- * A non-null empty list identifies a project with no modules and does not invoke
- * that hook. Implementations should therefore make folder processing safe to
- * invoke once for each discovered leaf.</p>
+ * <p>{@link ProjectLayoutManager} detects layouts through registered
+ * {@link org.machanism.machai.projectlayout.provider.ProjectLayoutProvider}
+ * implementations. Providers are evaluated by ascending priority, with provider
+ * class name as a deterministic tie-break. The built-in providers recognize
+ * Maven ({@code pom.xml}), Gradle ({@code build.gradle}), JavaScript or
+ * TypeScript ({@code package.json}), Python ({@code pyproject.toml} for public,
+ * named projects), and Microsoft Access exports containing
+ * {@code vcs-options.json}. If no specialized provider recognizes an existing
+ * project path, the default layout is used. Detection of a path that does not
+ * exist fails with {@link java.io.FileNotFoundException}. Applications can add
+ * providers using Java's service-provider mechanism.</p>
  *
- * <p>Layouts expose root-relative production-source, test, and documentation
- * paths when supported by the build system. They may also expose module paths
- * and metadata such as names, identifiers, and parent identifiers. Resolve
- * returned paths against
- * {@link org.machanism.machai.project.layout.ProjectLayout#getProjectDir()}
- * before accessing the filesystem. Descriptor-backed layouts may parse and
- * cache build metadata when their accessors are called; consult the concrete
- * layout's documentation for descriptor-specific failure behavior.</p>
+ * <p>{@link ProjectProcessor} recursively scans module paths returned by a
+ * layout. If {@link ProjectLayout#getModules()} returns {@code null}, the layout
+ * is treated as a leaf and {@link ProjectProcessor#processFolder(ProjectLayout)}
+ * is called. A non-null module list is traversed as-is; an empty list therefore
+ * results in no folder processing. Module discovery is specific to each layout
+ * implementation, and a layout may not expose modules.</p>
  *
  * <h2>Typical usage</h2>
- * <pre><code>
+ * <pre>{@code
  * java.io.File projectDir = new java.io.File("path/to/project");
- * org.machanism.machai.project.ProjectProcessor processor = createProcessor();
- * processor.scanFolder(projectDir);
- * </code></pre>
+ * ProjectLayout layout = ProjectLayoutManager.detectProjectLayout(projectDir);
+ * java.util.Collection<String> sources = layout.getSources();
+ * }</pre>
  *
- * <p>Use the
- * {@link org.machanism.machai.project.layout} package for concrete layout
- * implementations, descriptor-specific behavior, path conventions, and
- * metadata limitations. Use {@link ProjectLayoutManager} when callers need
- * descriptor detection without selecting an implementation themselves.</p>
+ * <p>Use {@link ProjectLayoutManager} when the build system is not known in
+ * advance, or configure a known {@link ProjectLayout} implementation directly.
+ * Concrete layout implementations and provider interfaces are documented in
+ * their respective subpackages.</p>
  *
  * @since 0.0.2
  */
-package org.machanism.machai.project;
+package org.machanism.machai.projectlayout;
 
 /*-
  * @guidance:
@@ -56,7 +57,7 @@ package org.machanism.machai.project;
  *      - Analyze the source code within this package.
  *      - Generate comprehensive package-level Javadoc that clearly describes the package’s overall purpose and usage.
  *      - Do not include a "Guidance and Best Practices" section in the `package-info.java` file.
- *      - Ensure the package-level Javadoc is placed immediately before the `package` declaration.
+ *      - Ensure that the package-level Javadoc is placed immediately before the `package` declaration.
  * -  Include Usage Examples Where Helpful:
  * 		- Provide code snippets or examples in Javadoc comments for complex classes or methods.
  * -  Maintain Consistency and Formatting:

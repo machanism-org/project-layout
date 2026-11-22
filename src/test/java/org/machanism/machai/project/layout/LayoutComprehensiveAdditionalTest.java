@@ -22,6 +22,11 @@ import org.apache.maven.model.Parent;
 import org.apache.maven.model.Resource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.machanism.machai.projectlayout.DefaultProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.js.JScriptProjectLayout;
+import org.machanism.machai.projectlayout.mvn.MavenProjectLayout;
+import org.machanism.machai.projectlayout.python.PythonProjectLayout;
 
 /** Focused tests for shared utilities and metadata-driven layout branches. */
 class LayoutComprehensiveAdditionalTest {

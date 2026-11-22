@@ -14,6 +14,10 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.machanism.machai.projectlayout.DefaultProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.gradle.GradleProjectLayout;
+import org.machanism.machai.projectlayout.js.JScriptProjectLayout;
 
 /** Additional edge-case tests for the layout package's shared utility behavior. */
 class LayoutCoverageQualityTest {
@@ -74,7 +78,7 @@ class LayoutCoverageQualityTest {
         List<String> modules = layout.getModules();
 
         // Assert
-        assertEquals(ProjectLayout.NO_MODULES, modules);
+        assertEquals(null, modules);
         assertEquals("", layout.getProjectId());
         assertEquals("", layout.getProjectName());
     }

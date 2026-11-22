@@ -9,7 +9,8 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.machanism.machai.project.layout.ProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.ProjectProcessor;
 
 /** Verifies failure propagation at the package-level processor boundary. */
 class ProjectProcessorErrorHandlingTest {

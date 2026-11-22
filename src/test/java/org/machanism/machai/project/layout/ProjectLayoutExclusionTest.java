@@ -9,6 +9,8 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.machanism.machai.projectlayout.DefaultProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
 
 /** Tests exclusion matching independently of filesystem traversal. */
 class ProjectLayoutExclusionTest {

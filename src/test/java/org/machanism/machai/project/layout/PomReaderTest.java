@@ -14,6 +14,7 @@ import java.util.Map;
 
 import org.apache.maven.model.Model;
 import org.junit.jupiter.api.Test;
+import org.machanism.machai.projectlayout.PomReader;
 
 class PomReaderTest {
 

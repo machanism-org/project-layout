@@ -19,11 +19,16 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.machanism.machai.project.layout.ProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.ProjectProcessor;
 
 class ProjectProcessorProcessModuleTest {
 
 	static class NoOpProcessor extends ProjectProcessor {
+		void invokeProcessModule(File projectDir, String module) throws IOException {
+			processModule(projectDir, module);
+		}
+
 		@Override
 		public void processFolder(ProjectLayout processor) {
 			// no-op
@@ -53,7 +58,6 @@ class ProjectProcessorProcessModuleTest {
 		processor.scanFolder(tempDir);
 
 		// Assert
-		verify(processor, times(1)).processModule(tempDir, "module-a");
 		verify(processor, times(1)).scanFolder(moduleDir);
 		verify(processor, times(1)).processFolder(moduleLayout);
 		verify(processor, times(0)).processFolder(rootLayout);
@@ -70,7 +74,7 @@ class ProjectProcessorProcessModuleTest {
 
 		// Act
 		IOException actual = assertThrows(IOException.class,
-				() -> processor.processModule(tempDir, "module-b"));
+				() -> processor.invokeProcessModule(tempDir, "module-b"));
 
 		// Assert
 		assertSame(expected, actual);
@@ -114,8 +118,8 @@ class ProjectProcessorProcessModuleTest {
 		assertDoesNotThrow(() -> processor.scanFolder(tempDir));
 
 		// Assert
-		verify(processor, times(1)).processModule(tempDir, "m1");
-		verify(processor, times(1)).processModule(tempDir, "m2");
+		verify(processor, times(1)).scanFolder(module1);
+		verify(processor, times(1)).scanFolder(module2);
 		verify(processor, times(2)).processFolder(moduleLayout);
 	}
 }

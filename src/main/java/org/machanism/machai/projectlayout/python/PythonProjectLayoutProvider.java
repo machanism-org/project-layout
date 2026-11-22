@@ -1,9 +1,9 @@
-package org.machanism.machai.project.provider;
+package org.machanism.machai.projectlayout.python;
 
 import java.io.File;
 
-import org.machanism.machai.project.layout.ProjectLayout;
-import org.machanism.machai.project.layout.PythonProjectLayout;
+import org.machanism.machai.projectlayout.ProjectLayout;
+import org.machanism.machai.projectlayout.provider.ProjectLayoutProvider;
 
 public class PythonProjectLayoutProvider implements ProjectLayoutProvider {
 	@Override

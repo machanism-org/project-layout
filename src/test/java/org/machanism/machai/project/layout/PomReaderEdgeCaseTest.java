@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.lang.reflect.Method;
 
 import org.junit.jupiter.api.Test;
+import org.machanism.machai.projectlayout.PomReader;
 
 class PomReaderEdgeCaseTest {
 
