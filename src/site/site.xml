@@ -18,7 +18,7 @@
 			<gitHub>
 				<projectId>machanism-org/project-layout</projectId>
 				<ribbonOrientation>right</ribbonOrientation>
-				<ribbonColor>black</ribbonColor>
+				<ribbonColor>gray</ribbonColor>
       		</gitHub>
 		</fluidoSkin>
 	</custom>
