@@ -15,7 +15,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.machanism.machai.projectlayout.DefaultProjectLayout;
-import org.machanism.machai.projectlayout.ProjectLayout;
 
 class DefaultProjectLayoutTest {
 
