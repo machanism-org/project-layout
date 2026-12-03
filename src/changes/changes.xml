@@ -3,6 +3,12 @@
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
           xsi:schemaLocation="http://maven.apache.org/changes/2.0.0 https://maven.apache.org/xsd/changes-2.0.0.xsd">
   <body>
+    <release version="1.5.0" date="2026-12-03" description="Adds extensible provider-based layout discovery and reorganizes the project layout API and implementations.">
+      <action dev="dev" type="add">Added service-provider discovery with deterministic priority ordering and custom class loader support for plugin-provided layouts.</action>
+      <action dev="dev" type="add">Registered built-in layout providers for Maven, Gradle, JavaScript, MS Access, Python, and default layouts.</action>
+      <action dev="dev" type="update">Layout detection skips providers that fail during discovery or support checks and falls back to the default layout for existing directories.</action>
+      <action dev="dev" type="refactor">Moved layout contracts, detection, processing, and ecosystem implementations into the org.machanism.machai.projectlayout package hierarchy.</action>
+    </release>
     <release version="1.4.3" date="2026-11-17" description="Adds MS Access project layout detection and updates default module discovery behavior.">
       <action dev="dev" type="add">Added detection of MS Access project layouts using vcs-options.json markers.</action>
       <action dev="dev" type="update">Default project layouts no longer scan directories to discover modules.</action>
