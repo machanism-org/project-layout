@@ -1,115 +1,111 @@
 {
   "$schema": "https://raw.githubusercontent.com/machanism-org/bindex-core/refs/heads/main/src/main/resources/schema/bindex-schema-v2.json",
-  "id": "org.machanism.machai:project-layout:1.4.3",
+  "id": "org.machanism.machai:project-layout:1.5.0",
   "name": "org.machanism.machai:project-layout",
-  "version": "1.4.3",
-  "location": {
-    "repositoryType": "Maven",
-    "repositoryUrl": "https://central.sonatype.com/artifact/org.machanism.machai/project-layout",
-    "coordinates": {
-      "group": "org.machanism.machai",
-      "artifactId": "project-layout",
-      "version": "1.4.3",
-      "extension": "jar"
-    }
-  },
-  "description": "Project Layout is a Java utility library that detects and models conventional project directory structures so build tools, repository scanners, generators, validators, documentation tools, and indexing applications can share consistent project-layout information instead of hard-coding directory rules. Its ProjectLayoutManager identifies project types in a deterministic order and returns a configured layout for Maven, Gradle, JavaScript or TypeScript, Python, MS Access exports, or a generic filesystem fallback. Layout APIs expose project roots, source, test and documentation paths, project metadata, module discovery where supported, relative-path helpers, exclusions, and filesystem traversal. Maven layouts use POM metadata and include source, test, and resource locations; Gradle layouts support conventional roots and child-project discovery with the Gradle Tooling API; JavaScript layouts recognize array-form package.json workspaces; Python layouts recognize named public pyproject.toml projects; MS Access layouts recognize msaccess-vcs-addin exports. Consumers can use the common API in Maven plugins and standalone Java tooling to analyze heterogeneous repositories and multi-module projects. The library targets Java 8 bytecode and is published as org.machanism.machai:project-layout:1.4.3 under Apache License 2.0.",
+  "version": "1.5.0",
+  "description": "Project Layout is a Java utility library for detecting and describing project directory layouts across technology stacks. Service-loaded providers recognize Maven, Gradle, JavaScript/TypeScript, Python and MS Access projects, with a default layout for an existing unrecognized directory. The common API exposes project-root-relative source, test and documentation paths, project identifiers, optional module directories, path relativization and recursive filesystem listing with configurable exclusions. Maven reads POM metadata, build paths, resources and pom-packaging modules; Gradle uses the Tooling API for project and child-project information and conventional roots, not custom source sets; JavaScript detects package.json and array-form workspaces; Python recognizes named public pyproject.toml projects; MS Access detects msaccess-vcs-addin exports. A recursive processor lets consuming applications implement leaf-project processing. Intended for repository scanners, indexers, build plugins, generators, documentation tools and validators. This artifact is a Java 8 library, not a command-line application or Maven plugin.",
   "authors": [
-    {
-      "name": "Viktor Tovstyi",
-      "email": "viktor.tovstyi@gmail.com",
-      "website": "https://machanism.org"
-    },
-    {
-      "name": "Machanism.org",
-      "website": "https://machai.machanism.org/"
-    }
+    {"name": "Viktor Tovstyi", "email": "viktor.tovstyi@gmail.com", "website": "https://machanism.org"},
+    {"name": "Machanism.org", "website": "https://machai.machanism.org/"}
   ],
   "license": "Apache License, Version 2.0",
+  "location": {
+    "repositoryType": "Maven",
+    "repositoryUrl": "https://repo.maven.apache.org/maven2/",
+    "coordinates": {"group": "org.machanism.machai", "artifactId": "project-layout", "version": "1.5.0", "extension": "jar"}
+  },
   "classification": {
-    "type": "Java library",
-    "domains": [
-      "Build tooling",
-      "Project structure discovery",
-      "Repository analysis",
-      "Filesystem traversal",
-      "Developer tools",
-      "Code generation",
-      "Documentation tooling",
-      "Static analysis and validation"
-    ],
-    "languages": [
-      {
-        "name": "Java",
-        "version": "8"
-      }
-    ],
-    "layers": [
-      "Utils",
-      "Infrastructure"
-    ],
-    "usageContext": [
-      "Maven plugins",
-      "Gradle-aware tooling",
-      "Standalone Java applications",
-      "Repository scanners",
-      "Multi-module project traversal",
-      "Build and CI automation",
-      "Cross-ecosystem source indexing"
-    ],
-    "targetEnvironment": [
-      "Java"
-    ],
-    "integrations": []
+    "type": "library",
+    "domains": ["Project layout detection", "Build tooling", "Repository analysis", "Filesystem traversal", "Source indexing", "Code generation", "Documentation tooling", "Project validation", "Multi-module projects"],
+    "languages": [{"name": "Java", "version": "8"}],
+    "layers": ["Utils", "Infrastructure"],
+    "usageContext": ["Java applications and Maven plugins", "Maven and Gradle project inspection", "JavaScript and TypeScript workspace discovery", "Python project discovery", "MS Access source export discovery", "Recursive repository scanning", "Build and CI automation"],
+    "targetEnvironment": ["Java"]
   },
   "constructors": [
     {
-      "package": "org.machanism.machai.project",
-      "signature": "private ProjectLayoutManager()",
-      "description": "Private constructor for this non-instantiable utility class. Use its static detection method to obtain a configured project layout.",
-      "examples": []
+      "package": "org.machanism.machai.projectlayout.mvn",
+      "signature": "public MavenProjectLayout()",
+      "description": "Creates a Maven layout with common build and tooling exclusions. Set the project directory before reading Maven metadata or paths.",
+      "examples": [{"snippet": "org.machanism.machai.projectlayout.mvn.MavenProjectLayout layout = new org.machanism.machai.projectlayout.mvn.MavenProjectLayout().projectDir(new java.io.File(\".\"));\njava.util.Set<java.lang.String> sources = layout.getSources();", "description": "Explicitly select a Maven layout for the current project, then read its source roots."}]
     }
   ],
   "features": [
     {
+      "package": "org.machanism.machai.projectlayout",
       "name": "detectProjectLayout",
-      "package": "org.machanism.machai.project",
-      "signature": "public static org.machanism.machai.project.layout.ProjectLayout detectProjectLayout(java.io.File projectDir) throws java.io.FileNotFoundException",
-      "description": "Detects the project layout in the supplied directory in a fixed order, choosing Maven, Gradle, JavaScript or TypeScript, Python, or the default filesystem layout when no supported descriptor matches. The result is configured with the supplied project directory. Throws java.io.FileNotFoundException when the directory does not exist and java.lang.NullPointerException when the argument is null.",
-      "examples": [
-        {
-          "snippet": "java.io.File root = new java.io.File(\"path/to/repository\");\norg.machanism.machai.project.layout.ProjectLayout layout = org.machanism.machai.project.ProjectLayoutManager.detectProjectLayout(root);\nfor (java.lang.String source : layout.getSources()) {\n    java.io.File sourceDirectory = new java.io.File(layout.getProjectDir(), source);\n    System.out.println(sourceDirectory.getPath());\n}",
-          "description": "Detect a repository layout and resolve source paths relative to its project root. Catch java.io.FileNotFoundException in application code when the input directory might not exist; the returned layout also exposes test, documentation, and supported module information."
-        }
-      ]
-    }
-  ],
-  "customizations": [],
-  "studs": [],
-  "examples": [
-    {
-      "title": "Install and use the library from a Maven application",
-      "steps": [
-        "Add org.machanism.machai:project-layout:1.4.3 as a dependency in the consuming Maven project's pom.xml.",
-        "In Java code, call org.machanism.machai.project.ProjectLayoutManager.detectProjectLayout(java.io.File) with the repository directory to inspect.",
-        "Resolve each returned source, test, or documentation path against layout.getProjectDir() and process it with the consumer's scanner, generator, or validation logic.",
-        "Run the consuming application's normal Maven lifecycle, for example mvn verify. Project Layout is a library, not a Maven plugin, and provides no Maven goal of its own."
-      ],
-      "dependency": "<dependency><groupId>org.machanism.machai</groupId><artifactId>project-layout</artifactId><version>1.4.3</version></dependency>",
-      "configuration": "No library-specific configuration file or environment variable is required. Pass the target project directory as a java.io.File; Gradle module discovery additionally requires a usable Gradle build and any necessary Gradle distribution or repository access.",
-      "snippet": "java.io.File repository = new java.io.File(args[0]);\norg.machanism.machai.project.layout.ProjectLayout layout = org.machanism.machai.project.ProjectLayoutManager.detectProjectLayout(repository);\nfor (java.lang.String path : layout.getSources()) {\n    System.out.println(new java.io.File(layout.getProjectDir(), path).getAbsolutePath());\n}",
-      "description": "Practical integration scenario for a repository-indexing or analysis application. Add the dependency, supply a repository directory through the application's existing command-line argument, detect the correct project layout, and feed resolved source roots into downstream processing."
+      "signature": "public static org.machanism.machai.projectlayout.ProjectLayout detectProjectLayout(java.io.File projectDir) throws java.io.FileNotFoundException",
+      "description": "Selects a service-loaded layout provider in ascending priority order, with class name as a tie-breaker, and configures the resulting layout with the project root. An existing directory with no matching provider gets the default layout; an unsupported nonexistent directory causes FileNotFoundException. A separate overload accepts a class loader for provider discovery.",
+      "examples": [{"snippet": "org.machanism.machai.projectlayout.ProjectLayout layout = org.machanism.machai.projectlayout.ProjectLayoutManager.detectProjectLayout(new java.io.File(\".\"));\nfor (java.lang.String root : layout.getSources()) {\n    java.lang.System.out.println(new java.io.File(layout.getProjectDir(), root));\n}", "description": "Detect the current project and resolve its source roots against the configured directory. The enclosing method must handle or declare java.io.FileNotFoundException."}]
     },
     {
-      "title": "Traverse a heterogeneous repository",
+      "package": "org.machanism.machai.projectlayout",
+      "name": "getSources",
+      "signature": "public abstract java.util.Collection<java.lang.String> getSources()",
+      "description": "Returns source roots, normally relative to the configured project directory. getTests and getDocuments expose test and documentation roots. Availability depends on the layout; JavaScript, Python and the default layout do not infer these roots.",
+      "examples": [{"snippet": "org.machanism.machai.projectlayout.ProjectLayout layout = org.machanism.machai.projectlayout.ProjectLayoutManager.detectProjectLayout(new java.io.File(\".\"));\njava.util.Collection<java.lang.String> sources = layout.getSources();\njava.util.Collection<java.lang.String> tests = layout.getTests();\njava.util.Collection<java.lang.String> docs = layout.getDocuments();", "description": "Read the available root categories for a detected project. Handle empty collections and resolve relative paths against layout.getProjectDir()."}]
+    },
+    {
+      "package": "org.machanism.machai.projectlayout",
+      "name": "getModules",
+      "signature": "public java.util.List<java.lang.String> getModules()",
+      "description": "Returns detected module directories or names, or null if the layout does not declare modules. Maven pom-packaging projects, Gradle child projects and JavaScript workspaces can report modules; support depends on the project and implementation.",
+      "examples": [{"snippet": "org.machanism.machai.projectlayout.ProjectLayout layout = org.machanism.machai.projectlayout.ProjectLayoutManager.detectProjectLayout(new java.io.File(\".\"));\njava.util.List<java.lang.String> modules = layout.getModules();\nif (modules != null) {\n    for (java.lang.String module : modules) java.lang.System.out.println(module);\n}", "description": "Inspect modules safely, distinguishing a null module list from a non-null list, which may be empty."}]
+    },
+    {
+      "package": "org.machanism.machai.projectlayout",
+      "name": "getRelativePath",
+      "signature": "public static java.lang.String getRelativePath(java.io.File dir, java.io.File file, boolean addSingleDot)",
+      "description": "Computes a path relative to a project directory, optionally prefixing it with ./; returns . for the directory itself and null when the target is outside the project directory.",
+      "examples": [{"snippet": "java.lang.String relative = org.machanism.machai.projectlayout.ProjectLayout.getRelativePath(new java.io.File(\".\"), new java.io.File(\"src/main/java\"), false);", "description": "Compute a root-relative path without an optional ./ prefix."}]
+    },
+    {
+      "package": "org.machanism.machai.projectlayout",
+      "name": "listFiles",
+      "signature": "public java.util.List<java.io.File> listFiles(java.io.File dir)",
+      "description": "Recursively lists files below a directory while applying configured exclusions. listDirectories performs the corresponding directory traversal; getExcludeDirs returns the mutable list of glob or exact-match exclusion patterns.",
+      "examples": [{"snippet": "org.machanism.machai.projectlayout.ProjectLayout layout = org.machanism.machai.projectlayout.ProjectLayoutManager.detectProjectLayout(new java.io.File(\".\"));\nlayout.getExcludeDirs().add(\"build\");\njava.util.List<java.io.File> files = layout.listFiles(layout.getProjectDir());", "description": "Exclude a build directory and recursively collect project files."}]
+    },
+    {
+      "package": "org.machanism.machai.projectlayout",
+      "name": "scanFolder",
+      "signature": "public void scanFolder(java.io.File projectDir) throws java.io.IOException",
+      "description": "Detects and recursively scans reported modules, invoking the subclass processFolder hook only for layouts whose module list is null. An empty non-null module list does not invoke the leaf hook.",
+      "examples": [{"snippet": "org.machanism.machai.projectlayout.ProjectProcessor processor = new org.machanism.machai.projectlayout.ProjectProcessor() {\n    @Override public void processFolder(org.machanism.machai.projectlayout.ProjectLayout project) throws java.io.IOException {\n        java.lang.System.out.println(project.getProjectDir());\n    }\n};\nprocessor.scanFolder(new java.io.File(\".\"));", "description": "Create a leaf-project processor and scan the current project. The enclosing method must handle or declare java.io.IOException."}]
+    }
+  ],
+  "customizations": [
+    {"name": "ProjectLayoutProvider", "package": "org.machanism.machai.projectlayout.provider", "type": "service provider interface", "description": "Implement priority(), supports(java.io.File) and create() and register the provider through META-INF/services/org.machanism.machai.projectlayout.provider.ProjectLayoutProvider. The manager discovers providers using Java ServiceLoader and configures the created layout with the project root."},
+    {"name": "ProjectProcessor.processFolder", "package": "org.machanism.machai.projectlayout", "type": "abstract method", "description": "Override the leaf-project processing hook to implement application-specific scanning, generation or validation."},
+    {"name": "ProjectLayout.getExcludeDirs", "package": "org.machanism.machai.projectlayout", "type": "configuration method", "description": "Add or replace glob and exact-match exclusions used in filesystem scanning."}
+  ],
+  "studs": [
+    {"name": "org.machanism.machai.projectlayout.provider.ProjectLayoutProvider", "package": "org.machanism.machai.projectlayout.provider", "type": "interface", "description": "Service-provider contract for recognizing a project directory and creating a fresh project layout in a specified priority order."},
+    {"name": "org.machanism.machai.projectlayout.ProjectLayout", "package": "org.machanism.machai.projectlayout", "type": "abstract class", "description": "Base project-layout contract for sources, tests, documentation, optional modules and filesystem helpers.", "implement": "org.machanism.machai.projectlayout.mvn.MavenProjectLayout"},
+    {"name": "org.machanism.machai.projectlayout.ProjectProcessor", "package": "org.machanism.machai.projectlayout", "type": "abstract class", "description": "Recursive project processing template whose processFolder hook is implemented by a consumer."}
+  ],
+  "examples": [
+    {
+      "title": "Use project-layout in a Maven repository scanner",
       "steps": [
-        "Add the library to the Java tool that performs repository processing.",
-        "Pass the root directory to ProjectLayoutManager.detectProjectLayout.",
-        "Use the selected layout's module and path APIs, or pass it to an org.machanism.machai.project.ProjectProcessor implementation for supported recursive traversal.",
-        "Implement processFolder(ProjectLayout) to handle leaf projects and their roots."
+        "Add the dependency shown below to the consuming application's pom.xml. If version 1.5.0 is not available from your configured repository, build this project locally with mvn install first.",
+        "Configure the scanner by passing its target repository path as a command-line argument; no project-layout configuration file is required. Keep service-provider resources on the runtime classpath.",
+        "Place the Java code in the consuming application and call the method from its main method with the argument. Catch or declare java.io.FileNotFoundException.",
+        "Build with mvn package and run the consuming application's normal launcher with a project directory argument. Pass the printed paths to your scanner. Gradle model inspection may need a usable Gradle build and access to its distribution and repositories."
       ],
-      "snippet": "java.io.File repositoryRoot = new java.io.File(\"workspace\");\norg.machanism.machai.project.layout.ProjectLayout layout = org.machanism.machai.project.ProjectLayoutManager.detectProjectLayout(repositoryRoot);\norg.machanism.machai.project.ProjectProcessor processor = new org.machanism.machai.project.ProjectProcessor() {\n    @Override\n    public void processFolder(org.machanism.machai.project.layout.ProjectLayout project) {\n        System.out.println(project.getProjectDir());\n    }\n};\nprocessor.scanFolder(repositoryRoot);",
-      "description": "Use a ProjectProcessor implementation to visit projects under a repository tree and process detected leaf layouts. Module-discovery capabilities vary by ecosystem: Maven parent projects, Gradle multi-project builds, and JavaScript workspaces can expose modules, while other layouts may have none."
+      "dependency": "<dependency>\n  <groupId>org.machanism.machai</groupId>\n  <artifactId>project-layout</artifactId>\n  <version>1.5.0</version>\n</dependency>",
+      "snippet": "public static void printSources(java.lang.String projectPath) throws java.io.FileNotFoundException {\n    java.io.File root = new java.io.File(projectPath);\n    org.machanism.machai.projectlayout.ProjectLayout layout = org.machanism.machai.projectlayout.ProjectLayoutManager.detectProjectLayout(root);\n    for (java.lang.String path : layout.getSources()) {\n        if (path != null) java.lang.System.out.println(new java.io.File(layout.getProjectDir(), path));\n    }\n}",
+      "description": "Install the library as a dependency, supply the project root, and invoke its API from a Java application. This artifact has no executable goal or CLI of its own. Some layout implementations return no inferred source roots."
+    },
+    {
+      "title": "Process modules recursively",
+      "steps": [
+        "Add the Maven dependency from the preceding example to your Java tool.",
+        "Implement org.machanism.machai.projectlayout.ProjectProcessor.processFolder to perform your leaf-project work.",
+        "Call scanFolder with a target directory from your application and handle java.io.IOException. A null module list is processed as a leaf; a non-null empty list has no leaf callback."
+      ],
+      "snippet": "org.machanism.machai.projectlayout.ProjectProcessor processor = new org.machanism.machai.projectlayout.ProjectProcessor() {\n    @Override public void processFolder(org.machanism.machai.projectlayout.ProjectLayout project) throws java.io.IOException {\n        java.lang.System.out.println(project.getProjectDir());\n    }\n};\nprocessor.scanFolder(new java.io.File(\".\"));",
+      "description": "Scan the current repository and report detected leaf projects, allowing the application to replace printing with indexing or validation."
     }
   ],
   "dependencies": [
