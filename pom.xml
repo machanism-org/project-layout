@@ -17,12 +17,13 @@
 	<!-- @guidance: Summarize the `src/site/markdown/index.md` introduction
 	section and put this conten to the `description` tag.  -->
 	<description>
-		Project Layout is a Java utility library for describing and detecting
-		project directory layouts across technology stacks. It provides build
-		tools, scanners, generators, validation utilities, and plugins with a
-		shared model for locating familiar folders and modules, reducing duplicated
-		filesystem rules and configuration drift while making project-structure
-		discovery easier to maintain and adapt.
+		Project Layout is a Java utility library for describing, detecting, and
+		working with conventional project directory layouts across technology
+		stacks. It provides a shared model for locating familiar folders and
+		modules, enabling build tools, scanners, generators, validation utilities,
+		and plugins to work consistently. By centralizing filesystem conventions,
+		it reduces duplicated rules and configuration drift and makes
+		project-structure discovery easier to maintain and adapt.
 	</description>
 
 	<properties>

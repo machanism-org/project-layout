@@ -40,7 +40,7 @@ public class DefaultProjectLayout extends ProjectLayout {
 		excludeDirs.add("bin");
 	}
 
-	/** Cached module directory names discovered beneath the project root. */
+	/** Cached module directory names discovered beneath the project root; may be {@code null}. */
 	private List<String> modules;
 
 	/**

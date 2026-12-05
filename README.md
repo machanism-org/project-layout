@@ -41,7 +41,7 @@ The `ProjectLayout` contract exposes project metadata, modules, root-relative so
 
 ### Project Structure
 
-The component design centers on the `ProjectLayout` contract, which defines common project metadata, modules, source, test, and documentation paths, along with path and filesystem utilities. `ProjectLayoutManager` discovers and orders `ProjectLayoutProvider` implementations to select the appropriate ecosystem layout, and uses a filesystem-based fallback for existing directories without a specialized match. Maven, Gradle, JavaScript/TypeScript, Python, and MS Access layouts encapsulate their ecosystem-specific detection and metadata handling, supported by the Maven model reader, Gradle Tooling API, and JSON/TOML parsing integrations. `ProjectProcessor` recursively visits reported modules and delegates leaf-project processing to a consumer-provided hook.
+The component design centers on the `ProjectLayout` contract, which defines common project metadata, optional modules, source, test, and documentation paths, and shared path and filesystem utilities. `ProjectLayoutManager` discovers and orders service-loaded `ProjectLayoutProvider` implementations, selects the first matching ecosystem layout, and falls back to a filesystem-based layout for existing directories without a specialized match. Maven, Gradle, JavaScript/TypeScript, Python, and MS Access layout components handle their ecosystem-specific detection and metadata; supporting integrations include Maven model parsing, the Gradle Tooling API, and JSON/TOML parsing. `ProjectProcessor` recursively visits reported modules and delegates leaf-project processing to a consumer-provided hook.
 
 ## Key Features
 
@@ -73,7 +73,7 @@ Project Layout is a library, not an executable Maven plugin, and does not provid
 <dependency>
   <groupId>org.machanism.machai</groupId>
   <artifactId>project-layout</artifactId>
-  <version>1.4.3</version>
+  <version>1.5.0</version>
 </dependency>
 ```
 

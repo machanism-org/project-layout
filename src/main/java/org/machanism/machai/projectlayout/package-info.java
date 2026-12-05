@@ -1,33 +1,35 @@
 /**
- * Detects project layouts, describes project roots, and traverses declared
- * project modules.
+ * Detects project layouts, exposes build-system-specific project information,
+ * and traverses declared project modules.
  *
- * <p>{@link ProjectLayout} is the common abstraction for a configured project
- * root and build-system-specific layout information. Implementations expose
- * production-source, test-source, and documentation locations, and may provide
- * module paths and project metadata. Paths returned by layout accessors are
- * generally relative to {@link ProjectLayout#getProjectDir()}; resolve them
- * against that root before accessing the filesystem. The exact paths and the
- * metadata available depend on the concrete implementation.</p>
+ * <p>{@link ProjectLayout} represents a configured project root and provides
+ * access to production-source, test-source, and documentation locations, along
+ * with optional module paths and project metadata. Layout paths are generally
+ * relative to {@link ProjectLayout#getProjectDir()}; resolve them against that
+ * directory before accessing the filesystem. The locations and metadata depend
+ * on the selected layout. The Maven layout reads {@code pom.xml}, the Gradle
+ * layout reads {@code build.gradle}, and the JavaScript/TypeScript layout reads
+ * {@code package.json}. The Python layout recognizes public, named projects in
+ * {@code pyproject.toml}; the Microsoft Access layout recognizes exports marked
+ * by {@code vcs-options.json} in the project directory or an immediate child.
+ * Source, test, documentation, and module discovery are implementation-specific
+ * and may be unavailable for a given layout.</p>
  *
- * <p>{@link ProjectLayoutManager} detects layouts through registered
+ * <p>{@link ProjectLayoutManager} selects a layout using registered
  * {@link org.machanism.machai.projectlayout.provider.ProjectLayoutProvider}
- * implementations. Providers are evaluated by ascending priority, with provider
- * class name as a deterministic tie-break. The built-in providers recognize
- * Maven ({@code pom.xml}), Gradle ({@code build.gradle}), JavaScript or
- * TypeScript ({@code package.json}), Python ({@code pyproject.toml} for public,
- * named projects), and Microsoft Access exports containing
- * {@code vcs-options.json}. If no specialized provider recognizes an existing
- * project path, the default layout is used. Detection of a path that does not
- * exist fails with {@link java.io.FileNotFoundException}. Applications can add
- * providers using Java's service-provider mechanism.</p>
+ * implementations. Providers are evaluated by ascending priority, with
+ * provider class name as a deterministic tie-break. When no provider recognizes
+ * an existing path, the default layout is used; if no provider recognizes a
+ * path that does not exist, detection throws
+ * {@link java.io.FileNotFoundException}. Applications can register additional
+ * providers through Java's service-provider mechanism.</p>
  *
- * <p>{@link ProjectProcessor} recursively scans module paths returned by a
- * layout. If {@link ProjectLayout#getModules()} returns {@code null}, the layout
- * is treated as a leaf and {@link ProjectProcessor#processFolder(ProjectLayout)}
- * is called. A non-null module list is traversed as-is; an empty list therefore
- * results in no folder processing. Module discovery is specific to each layout
- * implementation, and a layout may not expose modules.</p>
+ * <p>{@link ProjectProcessor} recursively scans the module paths reported by a
+ * layout. If {@link ProjectLayout#getModules()} returns {@code null}, the
+ * layout is treated as a leaf and
+ * {@link ProjectProcessor#processFolder(ProjectLayout)} is called. A non-null
+ * module list is traversed as provided; an empty list therefore results in no
+ * folder processing.</p>
  *
  * <h2>Typical usage</h2>
  * <pre>{@code
@@ -38,8 +40,8 @@
  *
  * <p>Use {@link ProjectLayoutManager} when the build system is not known in
  * advance, or configure a known {@link ProjectLayout} implementation directly.
- * Concrete layout implementations and provider interfaces are documented in
- * their respective subpackages.</p>
+ * Provider contracts and build-system-specific layouts are documented in the
+ * {@code provider} and layout subpackages.</p>
  *
  * @since 0.0.2
  */

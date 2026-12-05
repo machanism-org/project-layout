@@ -39,7 +39,7 @@ public class PomReader {
 		// Sonar (java:S1186): explicit constructor supports reflective utilities.
 	}
 
-	/** Properties collected from the most recently parsed POM files. */
+	/** Mutable property map collected from parsed POM files and used for substitutions. */
 	private Map<String, String> pomProperties = new HashMap<>();
 	/** Licenses reused when a subsequently parsed model omits license metadata. */
 	private List<License> defaultLicenses;
@@ -105,6 +105,14 @@ public class PomReader {
 	 *
 	 * @param pomStr raw POM content
 	 * @return content with known placeholders replaced
+	 */
+	/**
+	 * Substitutes property values collected from earlier parsed POM models in the
+	 * supplied XML content. Unknown placeholders are left unchanged.
+	 *
+	 * @param pomStr raw POM content, or {@code null}
+	 * @return content with known properties replaced, or {@code null} when the input
+	 *         is {@code null}
 	 */
 	private String replaceProperty(String pomStr) {
 		if (pomStr != null) {

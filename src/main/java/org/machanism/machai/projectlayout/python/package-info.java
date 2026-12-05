@@ -3,26 +3,32 @@
  * >>> ${guidances}/package-info-javadoc.md
  */
 /**
- * Detects Python projects and exposes their layout to the Machai project-layout
- * system.
+ * Provides project-layout support for Python projects that use the conventional
+ * {@code pyproject.toml} descriptor.
  *
  * <p>
- * This package uses {@code pyproject.toml} as its project descriptor.
- * {@link org.machanism.machai.projectlayout.python.PythonProjectLayout#isPythonProject(java.io.File)}
- * recognizes a project when the descriptor defines {@code project.name}; it
- * rejects projects whose {@code project.classifiers} include a classifier
- * containing {@code Private}. Invalid or unreadable descriptors are not
- * recognized. The layout excludes common version-control, virtual-environment,
- * cache, build, and IDE directories. Source, documentation, and test directory
- * discovery is not currently implemented, so the corresponding layout methods
- * return empty lists.
+ * The package has two cooperating components. {@link PythonProjectLayout}
+ * implements the layout and detects projects, while
+ * {@link PythonProjectLayoutProvider} adapts that layout to the shared
+ * {@link org.machanism.machai.projectlayout.provider.ProjectLayoutProvider}
+ * mechanism. The provider reports priority {@code 400}, with lower priority
+ * values evaluated first.
  * </p>
  *
  * <p>
- * {@link org.machanism.machai.projectlayout.python.PythonProjectLayoutProvider}
- * integrates the Python layout with the provider mechanism and creates a
- * {@link org.machanism.machai.projectlayout.python.PythonProjectLayout} for a
- * supported project. Applications may also query a directory directly:
+ * A directory is recognized when its {@code pyproject.toml} defines a non-null
+ * {@code project.name}. If {@code project.classifiers} is present, any string
+ * classifier containing {@code Private} without regard to letter case causes
+ * the project to be rejected. An I/O failure while reading the descriptor also
+ * results in rejection. The layout excludes common version-control, virtual
+ * environment, cache, build, and IDE directories. Automatic discovery of source,
+ * documentation, and test directories is not implemented; the corresponding
+ * layout methods return empty lists.
+ * </p>
+ *
+ * <p>
+ * Applications can query a directory directly or obtain a layout through the
+ * provider. For example:
  * </p>
  *
  * <pre>{@code
@@ -30,19 +36,18 @@
  * import java.util.List;
  *
  * import org.machanism.machai.projectlayout.python.PythonProjectLayout;
+ * import org.machanism.machai.projectlayout.python.PythonProjectLayoutProvider;
  *
  * File projectDirectory = new File("path/to/project");
- * if (PythonProjectLayout.isPythonProject(projectDirectory)) {
- *     PythonProjectLayout layout = new PythonProjectLayout();
- *     List<String> sources = layout.getSources();
+ * PythonProjectLayoutProvider provider = new PythonProjectLayoutProvider();
+ * if (provider.supports(projectDirectory)) {
+ *     PythonProjectLayout layout = (PythonProjectLayout) provider.create();
+ *     List<String> sources = layout.getSources(); // empty until discovery is implemented
  * }
  * }</pre>
  *
- * <p>
- * The example's source list is empty with the current implementation; callers
- * should not assume automatic source, documentation, or test discovery.
- * </p>
- *
+ * @see PythonProjectLayout
+ * @see PythonProjectLayoutProvider
  * @see org.machanism.machai.projectlayout.ProjectLayout
  * @see org.machanism.machai.projectlayout.provider.ProjectLayoutProvider
  */
